@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026年最新 SNSアルゴリズム完全解説</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Meiryo', sans-serif;
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a3e 100%);
+      color: #1a202c;
+      line-height: 1.7;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      color: #fff;
+      padding: 100px 24px 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+      animation: pulse 6s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.05);} }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 20px;
+      padding: 8px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(4px);
+    }
+    .hero h1 {
+      font-size: clamp(32px, 6vw, 56px);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+    }
+    .hero p {
+      font-size: clamp(16px, 2.5vw, 20px);
+      opacity: 0.95;
+      max-width: 700px;
+      margin: 0 auto 40px;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+      margin-top: 40px;
+    }
+    .hero-stat {
+      background: rgba(255,255,255,0.15);
+      border-radius: 16px;
+      padding: 18px 28px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.25);
+      min-width: 140px;
+    }
+    .hero-stat .num { font-size: 32px; font-weight: 800; }
+    .hero-stat .label { font-size: 12px; opacity: 0.85; margin-top: 6px; }
+
+    /* ===== NAV ===== */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.98);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-inner::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 14px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+
+    /* ===== LAYOUT ===== */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .section { padding: 80px 0; }
+    .bg-gray { background: #f8fafc; }
+    .bg-white { background: #fff; }
+    .section-header { text-align: center; margin-bottom: 56px; }
+    .section-tag {
+      display: inline-block;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      border-radius: 20px;
+      padding: 6px 18px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 800;
+      color: #1a202c;
+      margin-bottom: 16px;
+    }
+    .section-desc { color: #64748b; font-size: 16px; max-width: 700px; margin: 0 auto; }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.1); }
+
+    /* ===== GRID ===== */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+
+    /* ===== CHART SECTION ===== */
+    .chart-wrapper {
+      background: #fff;
+      border-radius: 20px;
+      padding: 36px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    }
+    .chart-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #1a202c;
+      margin-bottom: 8px;
+    }
+    .chart-subtitle { font-size: 14px; color: #64748b; margin-bottom: 28px; }
+    .chart-container { position: relative; }
+
+    /* ===== TREND CARDS ===== */
+    .trend-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .trend-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.1); }
+    .trend-number {
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      min-width: 70px;
+    }
+    .trend-body .trend-title { font-size: 20px; font-weight: 800; color: #1a202c; margin-bottom: 12px; }
+    .trend-body .trend-desc { font-size: 15px; color: #64748b; line-height: 1.8; }
+    .trend-tag {
+      display: inline-block;
+      background: #f0f4ff;
+      color: #667eea;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    /* ===== PLATFORM TABS ===== */
+    .platform-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+    .tab-btn {
+      padding: 10px 24px;
+      border-radius: 30px;
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: #64748b;
+      transition: all 0.2s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      border-color: transparent;
+      color: #fff;
+    }
+    .tab-btn[data-platform="instagram"].active { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .tab-btn[data-platform="x"].active { background: #000; }
+    .tab-btn[data-platform="tiktok"].active { background: linear-gradient(135deg, #010101, #69c9d0); }
+
+    .platform-content { display: none; }
+    .platform-content.active { display: block; }
+
+    .platform-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 32px;
+      padding: 28px;
+      border-radius: 16px;
+      color: #fff;
+    }
+    .platform-icon { font-size: 48px; }
+    .platform-name { font-size: 28px; font-weight: 800; }
+    .platform-users { font-size: 15px; opacity: 0.85; }
+
+    .platform-instagram { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    .platform-x { background: linear-gradient(135deg, #1a1a2e, #16213e); }
+    .platform-tiktok { background: linear-gradient(135deg, #010101 0%, #69c9d0 100%); }
+
+    .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+    .tip-card {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 24px;
+      border-left: 5px solid;
+      transition: all 0.2s;
+    }
+    .tip-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+    .tip-card .tip-icon { font-size: 32px; margin-bottom: 12px; }
+    .tip-card .tip-title { font-size: 16px; font-weight: 700; color: #1a202c; margin-bottom: 8px; }
+    .tip-card .tip-desc { font-size: 14px; color: #64748b; line-height: 1.7; }
+
+    /* ===== ALGORITHM TIMELINE ===== */
+    .timeline { position: relative; padding-left: 40px; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 15px; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #667eea, #764ba2, #f093fb);
+    }
+    .timeline-item { position: relative; margin-bottom: 40px; }
+    .timeline-dot {
+      position: absolute;
+      left: -32px;
+      top: 8px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: 4px solid #fff;
+      box-shadow: 0 0 0 3px rgba(102,126,234,0.3);
+    }
+    .timeline-date { font-size: 13px; font-weight: 700; color: #667eea; margin-bottom: 6px; }
+    .timeline-title { font-size: 18px; font-weight: 700; color: #1a202c; margin-bottom: 8px; }
+    .timeline-desc { font-size: 15px; color: #64748b; line-height: 1.7; }
+
+    /* ===== KPI CARDS ===== */
+    .kpi-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+    }
+    .kpi-card.purple::before { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .kpi-card.pink::before { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .kpi-card.cyan::before { background: linear-gradient(135deg, #69c9d0, #43e97b); }
+    .kpi-icon { font-size: 40px; margin-bottom: 12px; }
+    .kpi-title { font-size: 18px; font-weight: 700; color: #1a202c; margin-bottom: 8px; }
+    .kpi-value { font-size: 28px; font-weight: 800; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .kpi-desc { font-size: 13px; color: #64748b; margin-top: 8px; }
+
+    /* ===== STEPS ===== */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .step {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+      text-align: center;
+      position: relative;
+      transition: transform 0.2s;
+    }
+    .step:hover { transform: translateY(-4px); }
+    .step-num {
+      font-size: 48px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+    .step-title { font-size: 18px; font-weight: 700; color: #1a202c; margin-bottom: 12px; }
+    .step-desc { font-size: 14px; color: #64748b; line-height: 1.7; }
+
+    /* ===== ACCORDION ===== */
+    .accordion-item {
+      background: #fff;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .accordion-header {
+      padding: 20px 24px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      color: #1a202c;
+      background: #f8fafc;
+      transition: background 0.2s;
+      user-select: none;
+    }
+    .accordion-header:hover { background: #f0f4f8; }
+    .accordion-icon {
+      font-size: 20px;
+      font-weight: 700;
+      color: #667eea;
+      transition: transform 0.3s;
+    }
+    .accordion-item.open .accordion-icon { transform: rotate(45deg); }
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    .accordion-body-inner {
+      padding: 24px;
+      color: #64748b;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+    .accordion-body-inner ul {
+      margin: 12px 0 0 20px;
+      list-style: disc;
+    }
+    .accordion-body-inner li { margin-bottom: 8px; }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      background: #1a202c;
+      color: #cbd5e0;
+      padding: 48px 24px;
+      text-align: center;
+      border-top: 1px solid #2d3748;
+    }
+    .footer p { margin-bottom: 8px; font-size: 14px; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .hero { padding: 60px 24px 40px; }
+      .hero h1 { font-size: 28px; }
+      .hero p { font-size: 14px; }
+      .hero-stats { gap: 16px; }
+      .hero-stat { padding: 12px 16px; min-width: 100px; }
+      .hero-stat .num { font-size: 24px; }
+      .section { padding: 48px 0; }
+      .section-header { margin-bottom: 32px; }
+      .section-title { font-size: 24px; }
+      .card { padding: 20px; }
+      .chart-wrapper { padding: 20px; }
+      .trend-card { flex-direction: column; gap: 16px; }
+      .trend-number { font-size: 40px; min-width: auto; }
+      .platform-header { flex-direction: column; text-align: center; }
+      .platform-icon { font-size: 36px; }
+      .platform-name { font-size: 20px; }
+      .tips-grid { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-badge">🚀 2026年最新版</div>
+  <h1>SNSアルゴリズム<br>完全解説ガイド</h1>
+  <p>Instagram / TikTok / X の最新アップデートと攻略ポイント</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="num">3</div>
+      <div class="label">プラットフォーム</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">15+</div>
+      <div class="label">攻略ポイント</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">100%</div>
+      <div class="label">実践的</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== NAV ===== -->
+<div class="sticky-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="scrollToSection('trends')">📊 3大トレンド</button>
+    <button class="nav-btn" onclick="scrollToSection('algorithm')">🔄 アルゴリズム</button>
+    <button class="nav-btn" onclick="scrollToSection('platforms')">📱 プラットフォーム</button>
+    <button class="nav-btn" onclick="scrollToSection('kpi')">📈 重要指標</button>
+    <button class="nav-btn" onclick="scrollToSection('conclusion')">✨ まとめ</button>
+    <button class="nav-btn" onclick="scrollToSection('faq')">❓ FAQ</button>
+  </div>
+</div>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main>
+
+  <!-- ===== SECTION 1: TRENDS ===== -->
+  <section id="trends" class="section bg-white">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">2026年の変化</div>
+        <h2 class="section-title">3大トレンド</h2>
+        <p class="section-desc">SNSアルゴリズムの評価軸が大きく変わりました。これら3つの重要なトレンドを理解することが成功の鍵です。</p>
+      </div>
+      <div style="display: grid; gap: 24px;">
+        <div class="trend-card">
+          <div class="trend-number">①</div>
+          <div class="trend-body">
+            <div class="trend-title">フォロワー数より「コンテンツの質」</div>
+            <div class="trend-desc">アルゴリズムの評価軸が完全に変わりました。フォロワー数の多さよりも、一つ一つのコンテンツの質と独自性が最重要指標に。本物の価値を提供することが成功の鍵です。AI生成コンテンツやテンプレート化されたコンテンツは低評価を受けるようになっています。</div>
+            <span class="trend-tag">重要度: ★★★★★</span>
+          </div>
+        </div>
+        <div class="trend-card">
+          <div class="trend-number">②</div>
+          <div class="trend-body">
+            <div class="trend-title">保存・シェア・DMが最重要指標へ</div>
+            <div class="trend-desc">いいねの数よりも、ユーザーが「保存」「シェア」「DM送信」するかどうかが重視されます。つまり、本当に価値があると判断されたコンテンツだけが拡散されます。これらのアクションは「コンテンツの再利用価値」を示す強力なシグナルとなります。</div>
+            <span class="trend-tag">重要度: ★★★★★</span>
+          </div>
+        </div>
+        <div class="trend-card">
+          <div class="trend-number">③</div>
+          <div class="trend-body">
+            <div class="trend-title">オリジナリティと双方向コミュニケーション重視</div>
+            <div class="trend-desc">ユーザーとの対話、リアルな声、独自の視点を持つアカウントが高く評価される時代です。一方的な情報発信ではなく、コミュニティの形成と対話を重視するアカウントが成功しています。</div>
+            <span class="trend-tag">重要度: ★★★★☆</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2: ALGORITHM ===== -->
+  <section id="algorithm" class="section bg-gray">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">ALGORITHM EVOLUTION</div>
+        <h2 class="section-title">アルゴリズムの進化</h2>
+        <p class="section-desc">SNSアルゴリズムの歴史的変遷を理解することが、2026年以降の戦略立案の基盤となります。</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:20px;font-weight:800;margin-bottom:28px;color:#1a202c;">📅 アルゴリズムの変遷</h3>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-date">〜2015年（黎明期）</div>
+              <div class="timeline-title">時系列順の時代</div>
+              <div class="timeline-desc">投稿すればするほど露出が増えた。相互フォローや投稿量が「攻略法」だった。</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-date">〜2020年（成長期）</div>
+              <div class="timeline-title">エンゲージメント重視の時代</div>
+              <div class="timeline-desc">「いいね」「コメント」が多い投稿が優先表示。ユーザーの滞在時間増加が目的。</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-date">2021年〜（成熟期）</div>
+              <div class="timeline-title">AIレコメンドの時代</div>
+              <div class="timeline-desc">TikTokが先導。ユーザーの興味・関心に基づくAI推薦。専門性・オリジナリティ・視聴完了率が鍵。</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-date">2026年以降（予測）</div>
+              <div class="timeline-title">AIオリジナリティ判定の時代</div>
+              <div class="timeline-desc">一次情報・独自分析・E-E-A-T的評価が強化。プラットフォーム横断のシームレスなレコメンドへ。</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:20px;font-weight:800;margin-bottom:28px;color:#1a202c;">🎯 2026年の重要シグナル</h3>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div style="background:#f0f4ff;border-radius:14px;padding:20px;border-left:4px solid #667eea;">
+              <div style="font-weight:700;color:#667eea;margin-bottom:6px;font-size:15px;">📌 保存（Save）</div>
+              <div style="font-size:14px;color:#64748b;">「後で見返したい」という再訪価値。Instagramでは最強のシグナル。情報価値の高いカルーセル投稿が有効。</div>
+            </div>
+            <div style="background:#fff0f5;border-radius:14px;padding:20px;border-left:4px solid #f5576c;">
+              <div style="font-weight:700;color:#f5576c;margin-bottom:6px;font-size:15px;">🔄 シェア（Share）</div>
+              <div style="font-size:14px;color:#64748b;">「他者に推薦したい」という共感・有益性のシグナル。強い感情を揺さぶるコンテンツが拡散される。</div>
+            </div>
+            <div style="background:#f0fff4;border-radius:14px;padding:20px;border-left:4px solid #38a169;">
+              <div style="font-weight:700;color:#38a169;margin-bottom:6px;font-size:15px;">⏱ 視聴完了率</div>
+              <div style="font-size:14px;color:#64748b;">TikTokで最重要。冒頭1秒でスワイプを止め、最後まで見させる構成が必須。</div>
+            </div>
+            <div style="background:#fffbf0;border-radius:14px;padding:20px;border-left:4px solid #d97706;">
+              <div style="font-weight:700;color:#d97706;margin-bottom:6px;font-size:15px;">💬 コメント・返信</div>
+              <div style="font-size:14px;color:#64748b;">Xでは「会話」が最重要。議論を呼ぶ投稿設計でリプライを促す。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3: PLATFORMS ===== -->
+  <section id="platforms" class="section bg-white">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">PLATFORMS</div>
+        <h2 class="section-title">プラットフォーム別 攻略ガイド</h2>
+        <p class="section-desc">各SNSの特性を理解し、最適なコンテンツ戦略を立案しましょう。</p>
+      </div>
+      <div class="platform-tabs">
+        <button class="tab-btn active" data-platform="instagram" onclick="switchPlatform('instagram')">📸 Instagram</button>
+        <button class="tab-btn" data-platform="x" onclick="switchPlatform('x')">✕ X（旧Twitter）</button>
+        <button class="tab-btn" data-platform="tiktok" onclick="switchPlatform('tiktok')">🎵 TikTok</button>
+      </div>
+
+      <!-- Instagram -->
+      <div id="platform-instagram" class="platform-content active">
+        <div class="platform-header platform-instagram">
+          <div class="platform-icon">📸</div>
+          <div>
+            <div class="platform-name">Instagram</div>
+            <div class="platform-users">月間アクティブユーザー 6,600万人以上 ／ 主要ユーザー: 10〜30代女性</div>
+          </div>
+        </div>
+        <div class="tips-grid">
+          <div class="tip-card" style="border-color:#f093fb;">
+            <div class="tip-icon">💾</div>
+            <div class="tip-title">重要指標が「Views」に統一</div>
+            <div class="tip-desc">閲覧数（Views）が統一された評価指標に。リーチ拡大には「Views」の数が直結します。高品質なビジュアルで視聴者を掴みましょう。</div>
+          </div>
+          <div class="tip-card" style="border-color:#f5576c;">
+            <div class="tip-icon">📤</div>
+            <div class="tip-title">「送信（DM共有）」が最重要シグナル</div>
+            <div class="tip-desc">リーチ拡大の最重要シグナル。ユーザーが友人にシェアしたくなるコンテンツが優遇されます。「保存してね」「シェアしてね」のCTAを活用。</div>
+          </div>
+          <div class="tip-card" style="border-color:#667eea;">
+            <div class="tip-icon">✨</div>
+            <div class="tip-title">オリジナルコンテンツ優遇</div>
+            <div class="tip-desc">AI生成コピーは低評価。本物の価値と独自性が求められます。プロフェッショナルで統一感のある画像・動画を投稿しましょう。</div>
+          </div>
+          <div class="tip-card" style="border-color:#43e97b;">
+            <div class="tip-icon">🏷️</div>
+            <div class="tip-title">ハッシュタグは5個が標準</div>
+            <div class="tip-desc">関連性の高いハッシュタグを厳選。ビッグワードとスモールワードを組み合わせ、ターゲットユーザーにリーチします。無差別な使用は避けましょう。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- X -->
+      <div id="platform-x" class="platform-content">
+        <div class="platform-header platform-x">
+          <div class="platform-icon">✕</div>
+          <div>
+            <div class="platform-name">X（旧Twitter）</div>
+            <div class="platform-users">月間アクティブユーザー 6,800万人 ／ 主要ユーザー: 10〜50代</div>
+          </div>
+        </div>
+        <div class="tips-grid">
+          <div class="tip-card" style="border-color:#1a1a2e;">
+            <div class="tip-icon">💬</div>
+            <div class="tip-title">「投稿数より1投稿の質」重視</div>
+            <div class="tip-desc">毎日大量投稿するより、一つ一つの投稿の質が重視される時代へ。本当に価値のある投稿だけが拡散されます。</div>
+          </div>
+          <div class="tip-card" style="border-color:#667eea;">
+            <div class="tip-icon">🔄</div>
+            <div class="tip-title">リポスト・滞在時間が最重要</div>
+            <div class="tip-desc">ユーザーが投稿にどれだけ時間を使い、リポストしたかで評価が決まります。ユーザーが思わずリポストしたくなる投稿を制作しましょう。</div>
+          </div>
+          <div class="tip-card" style="border-color:#f6d365;">
+            <div class="tip-icon">📊</div>
+            <div class="tip-title">おすすめ vs フォロータブ</div>
+            <div class="tip-desc">おすすめタブはリポストで拡散。フォロータブは親密度で表示。異なるロジックで運用されています。</div>
+          </div>
+          <div class="tip-card" style="border-color:#43e97b;">
+            <div class="tip-icon">🎯</div>
+            <div class="tip-title">「感想＋質問」のリプライ戦略</div>
+            <div class="tip-desc">会話継続が評価アップ。リプライに「感想＋質問」を含めることで、投稿の評価を高めます。双方向のコミュニケーションが重視されます。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TikTok -->
+      <div id="platform-tiktok" class="platform-content">
+        <div class="platform-header platform-tiktok">
+          <div class="platform-icon">🎵</div>
+          <div>
+            <div class="platform-name">TikTok</div>
+            <div class="platform-users">月間アクティブユーザー 4,200万人 ／ 主要ユーザー: 10〜20代（Z世代）</div>
+          </div>
+        </div>
+        <div class="tips-grid">
+          <div class="tip-card" style="border-color:#69c9d0;">
+            <div class="tip-icon">🔍</div>
+            <div class="tip-title">「検索エンジン化」が加速</div>
+            <div class="tip-desc">SEO的発想が重要。キーワード最適化がタイトル・説明文に必須。検索流入を増やすことで、フォロワー0でもバズれます。</div>
+          </div>
+          <div class="tip-card" style="border-color:#f093fb;">
+            <div class="tip-icon">⏱️</div>
+            <div class="tip-title">視聴完了率が最重要</div>
+            <div class="tip-desc">冒頭1秒でフックを入れ、視聴完了率を高める。「最後まで見させる」構成を作ることが成功の鍵です。</div>
+          </div>
+          <div class="tip-card" style="border-color:#667eea;">
+            <div class="tip-icon">📈</div>
+            <div class="tip-title">段階的拡散の仕組み</div>
+            <div class="tip-desc">フォロワー0でもバズれる「段階的拡散」の仕組み。最初は少数のユーザーに配信され、反応が良いと段階的に拡散します。</div>
+          </div>
+          <div class="tip-card" style="border-color:#f6d365;">
+            <div class="tip-icon">🎯</div>
+            <div class="tip-title">「専門特化」アカウント</div>
+            <div class="tip-desc">特定分野に特化したアカウントが高評価。雑多なコンテンツより、専門性を持つアカウントが信頼を勝ち取ります。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4: KPI ===== -->
+  <section id="kpi" class="section bg-gray">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">METRICS</div>
+        <h2 class="section-title">重要指標（KPI）</h2>
+        <p class="section-desc">各プラットフォームで重視される指標を理解し、正しい目標設定をしましょう。</p>
+      </div>
+      <div class="grid-3">
+        <div class="kpi-card purple">
+          <div class="kpi-icon">💾</div>
+          <div class="kpi-title">保存数（Save）</div>
+          <div class="kpi-value">最重要</div>
+          <div class="kpi-desc">Instagram発見タブ掲載の最強シグナル。情報価値の高さを示します。</div>
+        </div>
+        <div class="kpi-card pink">
+          <div class="kpi-icon">⏱️</div>
+          <div class="kpi-title">視聴完了率</div>
+          <div class="kpi-value">最重要</div>
+          <div class="kpi-desc">TikTok・YouTubeで最重要。コンテンツの魅力を示す指標です。</div>
+        </div>
+        <div class="kpi-card cyan">
+          <div class="kpi-icon">🔄</div>
+          <div class="kpi-title">シェア数（Share）</div>
+          <div class="kpi-value">最重要</div>
+          <div class="kpi-desc">「他者に推薦したい」という共感のシグナル。拡散力を示します。</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-icon">💬</div>
+          <div class="kpi-title">コメント数</div>
+          <div class="kpi-value">重要</div>
+          <div class="kpi-desc">会話を生むコンテンツの指標。Xでは特に重視されます。</div>
+        </div>
+        <div class="kpi-card pink">
+          <div class="kpi-icon">❤️</div>
+          <div class="kpi-title">いいね数</div>
+          <div class="kpi-value">参考値</div>
+          <div class="kpi-desc">かつての重要指標。現在は参考値程度に。</div>
+        </div>
+        <div class="kpi-card cyan">
+          <div class="kpi-icon">👥</div>
+          <div class="kpi-title">フォロワー数</div>
+          <div class="kpi-value">参考値</div>
+          <div class="kpi-desc">成長指標として参考。ただし売上には直結しません。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 5: CONCLUSION ===== -->
+  <section id="conclusion" class="section bg-white">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">CONCLUSION</div>
+        <h2 class="section-title">2026年の結論</h2>
+        <p class="section-desc">アルゴリズムの本質を理解し、正しい戦略を立てましょう。</p>
+      </div>
+      <div class="card" style="background: linear-gradient(135deg, rgba(102,126,234,0.1), rgba(240,147,251,0.1)); border: 2px solid rgba(102,126,234,0.2); text-align: center; padding: 48px;">
+        <h3 style="font-size: 32px; font-weight: 800; color: #1a202c; margin-bottom: 16px; line-height: 1.4;">
+          アルゴリズムを攻略するより、<br>
+          <span style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">本物のファンをつくることが<br>最強の戦略</span>
+        </h3>
+        <p style="font-size: 16px; color: #64748b; max-width: 600px; margin: 0 auto; line-height: 1.8;">
+          2026年のSNSアルゴリズムは、本物の価値と独自性を求めています。テクニックよりも、ユーザーとの信頼関係を築くことが成功への道です。質の高いコンテンツを継続的に提供し、コミュニティを形成することで、アルゴリズムに左右されない強固なファン基盤を構築できます。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 6: FAQ ===== -->
+  <section id="faq" class="section bg-gray">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">FAQ</div>
+        <h2 class="section-title">よくある質問</h2>
+        <p class="section-desc">SNS運用に取り組む際によく寄せられる疑問にお答えします。</p>
+      </div>
+      <div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            どのSNSから始めるべきですか？
+            <div class="accordion-icon">+</div>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              ターゲット層によって異なります。10〜20代向けならTikTokまたはInstagram、30〜40代ビジネスパーソン向けならX（旧Twitter）、全年代にリーチしたいならLINEが有効です。まず1〜2つのプラットフォームに集中し、成果が出てから他のSNSに展開することをお勧めします。リソースを分散させると、どのSNSも中途半端になりがちです。
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            投稿頻度はどのくらいが最適ですか？
+            <div class="accordion-icon">+</div>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              プラットフォームによって異なりますが、一般的な目安は以下の通りです：
+              <ul>
+                <li>Instagram フィード投稿: 週3〜5回</li>
+                <li>Instagram リール: 週3〜7回（多いほど良い）</li>
+                <li>X（旧Twitter）: 1日1〜3回</li>
+                <li>TikTok: 1日1〜3回（多いほど良い）</li>
+              </ul>
+              ただし、質を犠牲にしてまで頻度を上げる必要はありません。「質×頻度」のバランスが重要です。
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            フォロワーが増えても売上につながりません。どうすればいいですか？
+            <div class="accordion-icon">+</div>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              フォロワー数と売上は直結しません。重要なのは「エンゲージメント率」と「コンバージョン設計」です。具体的には：
+              <ul>
+                <li>プロフィールに明確なCTA（行動喚起）を設置する</li>
+                <li>投稿からLPやECサイトへの導線を設計する</li>
+                <li>「認知→興味→検討→購買」の各フェーズに合わせたコンテンツを用意する</li>
+                <li>LINE公式アカウントと連携してリピーター化を図る</li>
+              </ul>
+              フォロワーを「集める」だけでなく、「育てる」視点が重要です。
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            AIツールはSNS運用にどう活用すべきですか？
+            <div class="accordion-icon">+</div>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              AIツールは以下の用途で効果的に活用できます：
+              <ul>
+                <li>投稿文の下書き・バリエーション生成（ChatGPT、Claude等）</li>
+                <li>ハッシュタグのリサーチと提案</li>
+                <li>画像・動画のサムネイル生成（Midjourney、DALL-E等）</li>
+                <li>最適投稿時間の分析</li>
+                <li>コメントへの返信文の作成</li>
+              </ul>
+              ただし、AIが生成したコンテンツをそのまま使うのは避けましょう。アルゴリズムは「一次情報（経験談）」や「独自の視点」を高く評価します。AIを「補助ツール」として使い、最終的な判断と個性は人間が加えることが重要です。
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            アルゴリズムアップデートに対応するには？
+            <div class="accordion-icon">+</div>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              アルゴリズムは常に進化しています。対応するためのポイント：
+              <ul>
+                <li>公式ブログやニュースを定期的にチェックする</li>
+                <li>インサイト（分析データ）を毎週確認し、何が効いているかを把握する</li>
+                <li>テスト投稿で新しい形式を試す（リール、ショート動画など）</li>
+                <li>ユーザーのフィードバックを大切にする</li>
+                <li>本質的な価値提供に注力する（テクニックより本質が重要）</li>
+              </ul>
+              アルゴリズムは変わりますが、「ユーザーに価値を提供する」という本質は変わりません。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <p style="font-size:18px;font-weight:800;color:#e2e8f0;margin-bottom:12px;">2026年最新 SNSアルゴリズム完全解説</p>
+  <p>監修：ラフラリ｜SNS運用代行チーム</p>
+  <p style="margin-top:12px;font-size:13px;">本ガイドは2026年の公開情報を基に作成されています。</p>
+</footer>
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+// ===== PLATFORM TABS =====
+function switchPlatform(platform) {
+  document.querySelectorAll('.platform-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('platform-' + platform).classList.add('active');
+  document.querySelector('[data-platform="' + platform + '"]').classList.add('active');
+}
+
+// ===== ACCORDION =====
+function toggleAccordion(header) {
+  const item = header.parentElement;
+  const body = item.querySelector('.accordion-body');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.accordion-item.open').forEach(el => {
+    el.classList.remove('open');
+    el.querySelector('.accordion-body').style.maxHeight = '0';
+  });
+  if (!isOpen) {
+    item.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+  }
+}
+
+// ===== SCROLL NAV =====
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ===== ACTIVE NAV =====
+const sections = ['trends', 'algorithm', 'platforms', 'kpi', 'conclusion', 'faq'];
+const navBtns = document.querySelectorAll('.nav-btn');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && window.scrollY >= el.offsetTop - 120) current = id;
+  });
+  navBtns.forEach((btn, i) => {
+    btn.classList.toggle('active', sections[i] === current);
+  });
+});
+</script>
+</body>
+</html>
